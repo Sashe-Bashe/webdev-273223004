@@ -1,4 +1,23 @@
-# Web Development course · your workspace
+# Campus Events · Student Club Event Booking
+
+Web Development course project, TU Sofia · Aleksandar Dimitrov Moev · 273223004 · topic: club events.
+
+Students find upcoming events of the student clubs and book a place; organisers publish events with a capacity and get an AI suggestion for the title and tags. Spec: [`SPEC.md`](SPEC.md) · readiness: [`READINESS.md`](READINESS.md) · UI checklist: [`docs/UI.md`](docs/UI.md) · agent instructions: [`AGENTS.md`](AGENTS.md).
+
+```bash
+npm install
+DEMO_PASSWORD=choose-one npm run seed   # two demo accounts, three clubs, three events
+npm start                               # http://localhost:3000, embedded Postgres (PGlite) in .data/
+npm test                                # 73 tests, every acceptance criterion by id
+npm run coverage                        # services 100% lines, all of src 80%
+npm run mcp:check                       # MCP server, 12/12
+```
+
+Production: Docker on Render (`render.yaml`) with Neon Postgres. Every secret lives in Render or Codespaces settings; see `.env.example`.
+
+---
+
+## The course workspace (template notes)
 
 This repository is your workspace for the whole course: Exercise 1 in `mcp-server/`, and your project (Exercises 2–5) in the rest of it. Everything runs in your browser through GitHub Codespaces, so nothing needs to be installed on your laptop.
 

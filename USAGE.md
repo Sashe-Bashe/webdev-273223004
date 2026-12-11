@@ -5,3 +5,4 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 | Date | Tool | Input tokens | Output tokens | Credits (if no tokens) | List-price cost |
 |---|---|---|---|---|---|
 | 2026-12-12 | Claude (claude.ai, Exercise 1) | not shown by the app | not shown by the app | subscription | not measurable: claude.ai does not show per-session tokens |
+| 2026-12-12 | Claude (claude.ai, Exercises 2–4) | not shown by the app | not shown by the app | subscription | not measurable: claude.ai does not show per-session tokens |

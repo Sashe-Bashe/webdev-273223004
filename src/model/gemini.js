@@ -26,7 +26,9 @@ export function geminiClient({ apiKey = config.model.apiKey, model = config.mode
           headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 200 },
+            // thinkingBudget 0: 2.5 Flash "thinks" by default and those tokens count against
+            // maxOutputTokens, which can leave no room for the JSON answer itself.
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 200, thinkingConfig: { thinkingBudget: 0 } },
           }),
           signal: AbortSignal.timeout(timeoutMs),
         });
