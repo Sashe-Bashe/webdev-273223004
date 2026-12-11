@@ -93,6 +93,7 @@ Where my code does not match the layering: `src/services/auth.js` builds the coo
 - [AC-20] The Events screen lists upcoming events soonest first, each with club, start time, place and places left; events that have already started are not listed.
 - [AC-21] With no upcoming events the Events screen says "No upcoming events yet" instead of an empty page.
 - [AC-22] A member who signs out has their `sessions` row deleted, and the next `GET /api/me` answers 401.
+- [AC-23] Opening an event whose id is not a whole number (for example `/#/events/abc` or `GET /api/events/abc`) shows "That event does not exist." with 404, never a 500.
 
 ## Traceability
 Every test title starts with the criterion id it proves, so `grep -rn "AC-7" test/` finds the evidence.
@@ -121,9 +122,15 @@ Every test title starts with the criterion id it proves, so `grep -rn "AC-7" tes
 | AC-20 | `test/api.test.js` · AC-20 the events list is upcoming only, soonest first |
 | AC-21 | `test/api.test.js` · AC-21 the empty list is an empty array the UI explains |
 | AC-22 | `test/api.test.js` · AC-22 signing out deletes the session |
+| AC-23 | `test/api.test.js` · AC-23 an id that is not a number is 404, not 500 |
 
 ## Spec vs result
-- Passed: all 22 criteria have a passing test (`npm test`).
-- Reinterpreted: the first version of AC-11 said "organisers can edit any event"; the agent built it literally, so an organiser of the Chess Club could edit a Football Club event. I changed the criterion to "organiser of **the event's** club" and the check now lives in `services/events.js` (`requireOrganiser`).
-- Changed in the spec because of the build: AC-12 (capacity below registrations) did not exist; it was found when editing an event let capacity drop to 1 with 3 people registered, which made "places left" negative.
-- Changed: the model feature first planned to read posters (vision). Dropped to text only (now a non-goal) because the free quota for images is smaller and validation of free text is easier to test.
+- Passed: all 23 criteria have a passing test (`npm test`, 73 tests). AC-7 also has a race test: on real PostgreSQL 16, eight simultaneous requests for a one-place event gave exactly one registration and seven "This event is full".
+- Missed by the first build, found by the tests:
+  - `GET /api/events/abc` passed `NaN` straight to Postgres and answered 500 with "invalid input syntax for type integer". Ids from a URL or a tool argument now go through `toId()` in `src/errors.js` and answer 404. This became a new criterion, **AC-23** (the real change to this spec).
+  - The sign-in rate limiter (20 attempts per 10 minutes per address) counted sign-ups too, so the API tests locked themselves out after 20 accounts. The limit is now passed into `createApp`, and a separate test checks that the 4th attempt against a limit of 3 gets 429.
+  - The Exercise 1 schema said lectures 1 to 12 (from the exercise page) while `lectures.json` has 10. The range now comes from the file.
+- Missed by the first build, found in the browser (Playwright, `docs/ui/`):
+  - A slow screen that finished after the user had moved on drew over the new screen (seen when the Events error state was replaced by the sign-in form). Each navigation now gets its own container.
+  - The signed-out menu showed the text "nullnullnull": `replaceChildren` turns `null` into text. Fixed by filtering the list.
+- Reinterpreted: the course page suggests reading event posters (vision) for the club-events topic. This spec chose text only (see Non-goals), because text output is easier to validate against the fixed tag list and the free image quota is smaller.

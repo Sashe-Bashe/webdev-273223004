@@ -183,6 +183,14 @@ test('bad JSON, oversized bodies and server faults answer with a sentence', asyn
   assert.equal(notAnId.json.error, 'That event does not exist.');
 });
 
+test('AC-23 an id that is not a number is 404, not 500', async () => {
+  for (const path of ['/api/events/abc', '/api/events/1.5', '/api/events/-3', '/api/events/99999999999']) {
+    const res = await call(path);
+    assert.equal(res.status, 404, path);
+    assert.equal(res.json.error, 'That event does not exist.');
+  }
+});
+
 test('health, the page and the security headers', async () => {
   assert.deepEqual((await call('/health')).json, { ok: true });
   const page = await fetch(base + '/');
