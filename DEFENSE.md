@@ -31,7 +31,7 @@ Campus Events lets TU Sofia students find upcoming events of the student clubs a
 
 ## What is wrong with it
 
-From READINESS.md, ranked: (1) not deployed yet, so Google, Neon and Render have not been tested together; (2) Google sign-in and (3) the real Gemini call have never run against the real services; (4) the rate limiter is in memory and resets on deploy; (5) Exercise 5 review not done; (6) the Docker image has only been built by CI; (7) My events runs one query per event; (8) four round trips before the events list.
+From READINESS.md, ranked: (1) not deployed yet, so Google, Neon and Render have not been tested together; (2) Google sign-in and (3) the real Gemini call have never run against the real services; (4) the rate limiter is in memory and resets on deploy; (5) Exercise 5 review not done; (6) the Docker image has been built by CI but never run as a container yet; (7) My events runs one query per event; (8) four round trips before the events list.
 
 ## The thing in this repository I did not write and cannot explain
 

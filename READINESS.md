@@ -66,7 +66,7 @@ Four round trips before the list. The module imports could be preloaded with `<l
 3. **The real Gemini call has never run** (no key in this workspace); only the fake client and a fake `fetch`. Run one suggestion with a real key before the defence.
 4. **The rate limiter is in memory**: it resets on every deploy or restart and would not work with two instances.
 5. **Exercise 5 (peer review) is not done**: `REVIEW.md` and the `test(Rn)` / `fix(Rn)` commits need a review partner.
-6. **The Docker image was not built here** (Docker Hub was blocked in this environment). CI's "Docker image builds" step is the first real build.
+6. **The Docker image has only been built by CI** (GitHub Actions, green on 2026-12-12), never run as a container; Render's first deploy will be its first real run.
 7. **My events does one query per event** (`registrations.mine`), fine for tens of events, slow for thousands.
 8. **The waterfall has four round trips** (see above).
 9. **No account deletion or data export.**
