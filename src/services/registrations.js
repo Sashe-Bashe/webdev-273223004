@@ -1,7 +1,7 @@
 // Booking a place. Every rule about registering is in register(), and it runs in one
 // transaction with the event row locked: two people pressing "Register" for the last place
 // at the same moment queue on the lock, and the second one sees "This event is full".
-import { conflict, notFound } from '../errors.js';
+import { conflict, notFound, toId } from '../errors.js';
 import * as events from '../data/events.js';
 import * as registrations from '../data/registrations.js';
 import { requireUser } from './auth.js';
@@ -9,7 +9,7 @@ import { get } from './events.js';
 
 export async function register(db, user, eventId, now = new Date()) {
   requireUser(user);
-  const id = Number(eventId);
+  const id = toId(eventId, 'That event');
   await db.tx(async (t) => {
     const event = await events.lockForUpdate(t, id);
     if (!event) throw notFound('That event does not exist.');
@@ -23,7 +23,7 @@ export async function register(db, user, eventId, now = new Date()) {
 
 export async function cancel(db, user, eventId) {
   requireUser(user);
-  const removed = await registrations.remove(db, Number(eventId), user.id);
+  const removed = await registrations.remove(db, toId(eventId, 'That event'), user.id);
   if (removed === 0) throw notFound('You are not registered for this event.');
 }
 

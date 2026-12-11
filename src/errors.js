@@ -13,3 +13,10 @@ export const unauthorized = (m = 'Please sign in first.') => new AppError(401, m
 export const forbidden = (m) => new AppError(403, m);
 export const notFound = (m) => new AppError(404, m);
 export const conflict = (m) => new AppError(409, m);
+
+/** An id from a URL or a tool argument: a positive whole number, or the thing does not exist. */
+export function toId(value, what = 'That') {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) throw notFound(`${what} does not exist.`);
+  return id;
+}

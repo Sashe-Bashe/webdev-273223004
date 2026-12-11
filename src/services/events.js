@@ -2,7 +2,7 @@
 // The authorization rule of the whole app lives in requireOrganiser(): only an organiser of
 // the event's own club may create, edit or delete it. The HTTP routes and the MCP tools both
 // end up here, so there is exactly one copy of that rule.
-import { badRequest, conflict, forbidden, notFound } from '../errors.js';
+import { badRequest, conflict, forbidden, notFound, toId } from '../errors.js';
 import * as clubs from '../data/clubs.js';
 import * as events from '../data/events.js';
 import * as registrations from '../data/registrations.js';
@@ -42,7 +42,7 @@ export async function upcoming(db, { tag } = {}) {
 }
 
 export async function get(db, user, id) {
-  const event = await events.byId(db, Number(id));
+  const event = await events.byId(db, toId(id, 'That event'));
   if (!event) throw notFound('That event does not exist.');
   const out = shape(event);
   if (user) {
@@ -54,14 +54,14 @@ export async function get(db, user, id) {
 }
 
 export async function create(db, user, clubId, input) {
-  await requireOrganiser(db, user, Number(clubId));
+  await requireOrganiser(db, user, toId(clubId, 'That club'));
   const clean = checkEvent(input);
-  const { id } = await events.create(db, { ...clean, clubId: Number(clubId), createdBy: user.id });
+  const { id } = await events.create(db, { ...clean, clubId: toId(clubId), createdBy: user.id });
   return get(db, user, id);
 }
 
 export async function update(db, user, id, input) {
-  const before = await events.byId(db, Number(id));
+  const before = await events.byId(db, toId(id, 'That event'));
   if (!before) throw notFound('That event does not exist.');
   await requireOrganiser(db, user, before.clubId);
   const clean = checkEvent({ ...before, ...input });
@@ -75,7 +75,7 @@ export async function update(db, user, id, input) {
 }
 
 export async function remove(db, user, id) {
-  const event = await events.byId(db, Number(id));
+  const event = await events.byId(db, toId(id, 'That event'));
   if (!event) throw notFound('That event does not exist.');
   await requireOrganiser(db, user, event.clubId);
   await events.remove(db, event.id);

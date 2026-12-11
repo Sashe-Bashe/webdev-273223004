@@ -8,9 +8,9 @@ import { handle } from './index.js';
 
 const FLOW_COOKIE = 'google_flow';
 
-export function authRoutes(db, { googleExchange } = {}) {
+export function authRoutes(db, { googleExchange, signInLimit = 20 } = {}) {
   const router = Router();
-  const limited = rateLimit();
+  const limited = rateLimit({ max: signInLimit });
   const signIn = (res, { user, token }, status = 200) => {
     res.cookie(SESSION_COOKIE, token, auth.cookieOptions());
     res.status(status).json({ user });

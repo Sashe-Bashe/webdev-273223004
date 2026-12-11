@@ -1,5 +1,5 @@
 // Clubs and who belongs to them. Whoever creates a club is its organiser.
-import { badRequest, conflict, notFound } from '../errors.js';
+import { badRequest, conflict, notFound, toId } from '../errors.js';
 import * as clubs from '../data/clubs.js';
 import { requireUser } from './auth.js';
 
@@ -19,7 +19,7 @@ export async function create(db, user, { name, description }) {
 }
 
 async function existing(db, clubId) {
-  const club = await clubs.byId(db, Number(clubId));
+  const club = await clubs.byId(db, toId(clubId, 'That club'));
   if (!club) throw notFound('That club does not exist.');
   return club;
 }
