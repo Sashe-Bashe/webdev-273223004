@@ -3,22 +3,24 @@
 Read this file at the start of every session. Keep it short and correct; update it when the project changes.
 
 ## Project
-<!-- One or two sentences: what the app does and for whom. Link SPEC.md. -->
-See `SPEC.md` for goals, non-goals and acceptance criteria.
+Campus Events lets TU Sofia students find and book places at student club events, and lets club organisers publish events with a capacity. See `SPEC.md` for goals, non-goals and acceptance criteria.
 
 ## Commands
-<!-- How to install, run, test. Keep these exact and working. -->
-- Install: 
-- Run: 
-- Test: 
-- Coverage: 
-- MCP server: 
+- Install: `npm install`
+- Run: `npm start` (http://localhost:3000; with no `DATABASE_URL` it uses an embedded PGlite database in `.data/`)
+- Seed demo data: `DEMO_PASSWORD=<choose one> npm run seed`
+- Test: `npm test`
+- Coverage: `npm run coverage` (service layer 100% lines and functions, whole `src/` 80% lines)
+- MCP server: `npm run --silent mcp` (project tools need `MCP_TOKEN`)
 
 ## Conventions
-<!-- Folder layout, naming, where business rules live, how errors are returned to the client. -->
+- `src/routes/` HTTP only, `src/services/` every business rule, `src/data/` the only SQL, `src/db.js` the only module that knows pg vs PGlite, `migrations/NNN_name.sql` every schema change, `src/web/` the browser app.
+- A service throws `AppError(status, sentence)` from `src/errors.js`; `src/http/app.js` turns it into `{ "error": "<sentence>" }` with that status. Never send a stack trace or a raw database error to the client.
+- Every query is parameterised (`$1, $2`); never build SQL from strings.
 
 ## Layers
-<!-- Fill in the file or folder for each layer. -->
+- Route handlers: `src/routes/*.js` · Services: `src/services/*.js` · Data access: `src/data/*.js` · Database: `src/db.js` + `migrations/`
+- MCP tools: `mcp-server/tools.js`
 Requests arrive two ways and both end in the same place:
 
 - HTTP route handler → service → data access → database
@@ -29,15 +31,14 @@ rules and knows nothing about HTTP or about MCP. Only the data layer writes SQL.
 that talks to the database directly is a second, unguarded way into your data: never add one.
 
 ## The model feature
-<!-- Provider, env var, and the call site. -->
-- The provider is named in exactly one file: 
+- The provider is named in exactly one file: `src/model/gemini.js` (key: `GEMINI_API_KEY`, model: `MODEL_NAME`). The service using it is `src/services/suggest.js`.
 - The key comes from an environment variable and is never committed or logged.
 - Every call has a timeout and a deterministic fallback, so the app still works when the provider is down or rate-limited.
 - The model's output is re-checked against real data before anything is saved or shown.
 - Tests never call the provider: they pass in a fake client.
 
 ## The MCP server
-<!-- Where it lives and how it authenticates. -->
+- Authenticates with `MCP_TOKEN`, an ordinary session token the user creates on the Account screen.
 - Lives in `mcp-server/`, grew out of Exercise 1.
 - Every tool calls a service function; none touches the data layer or the database directly.
 - It carries a user, and enforces exactly the same authorization rules as the HTTP API.

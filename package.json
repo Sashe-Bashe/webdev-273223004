@@ -8,7 +8,13 @@
     "node": ">=22.9"
   },
   "scripts": {
-    "mcp": "node mcp-server/server.js"
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "mcp": "node mcp-server/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "coverage:services": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include='src/services/**' --test-coverage-exclude='test/**' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=95 test/*.test.js",
+    "coverage": "npm run --silent coverage:services && node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='test/**' --test-coverage-exclude='src/web/**' --test-coverage-lines=80 --test-coverage-branches=80 test/*.test.js",
+    "mcp:check": "node mcp-server/check.mjs -- npm run --silent mcp"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
