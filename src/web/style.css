@@ -16,7 +16,7 @@ p { margin: 0 0 var(--space-3); }
 
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 
-.skip { position: absolute; left: var(--space-3); top: -100px; background: var(--color-surface); padding: var(--space-2) var(--space-3); z-index: 10; }
+.skip { position: absolute; left: var(--space-3); top: -100px; min-height: var(--tap); display: inline-flex; align-items: center; background: var(--color-surface); padding: var(--space-2) var(--space-3); z-index: 10; }
 .skip:focus { top: var(--space-3); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -129,3 +129,4 @@ code.token { display: block; padding: var(--space-3); background: var(--color-su
   background: var(--color-text); color: var(--color-bg); box-shadow: var(--shadow-card); display: none; z-index: 20;
 }
 .toast.show { display: block; }
+main:focus, main:focus-visible { outline: none; } /* focused by the router so screen readers start at the new content; not an interactive control */

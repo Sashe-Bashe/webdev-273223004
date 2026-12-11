@@ -1,0 +1,25 @@
+# Render blueprint: one free web service built from the Dockerfile, data in Neon Postgres.
+# Every secret is "sync: false": Render asks for it in the dashboard, so it is never in git.
+services:
+  - type: web
+    name: campus-events
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL          # the Neon connection string, with ?sslmode=require
+        sync: false
+      - key: PUBLIC_BASE_URL       # https://<service>.onrender.com, no trailing slash
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MODEL_NAME
+        value: gemini-2.5-flash

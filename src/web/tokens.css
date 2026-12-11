@@ -1,7 +1,7 @@
 /* Design tokens: every colour, space, type size and radius in the UI comes from here.
-   Contrast (WCAG 2.1 formula, measured with scripts/contrast.mjs and re-checked in Chrome DevTools):
-   light  text 15.6:1, muted 7.0:1, accent-on-white 5.2:1, white-on-accent 5.2:1, danger 6.4:1
-   dark   text 15.1:1, muted 7.3:1, accent 7.3:1, danger 6.1:1 */
+   Text contrast, WCAG 2.1 formula, measured with `node scripts/contrast.mjs` (it reads this file):
+   light  text 16.5:1, muted 7.2:1, link 7.3:1, white on accent 5.2:1, danger 6.5:1
+   dark   text 16.2:1, muted 8.4:1, link 9.9:1, text on accent 7.7:1, danger 6.1:1 */
 :root {
   --color-bg: #faf8f5;
   --color-surface: #ffffff;

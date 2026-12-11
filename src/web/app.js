@@ -9,7 +9,11 @@ let me = null; // the signed-in user, or null
 let tags = [];
 
 const go = (hash) => { location.hash = hash; };
-const show = (...nodes) => main.replaceChildren(...nodes);
+
+// Each navigation gets a fresh container. A screen takes its own show() when it starts, so a
+// slow screen that finishes after you have moved on draws into a detached box, not over the new one.
+let container = main;
+const view = () => { const mine = container; return (...nodes) => mine.replaceChildren(...nodes); };
 
 function title(text) {
   document.title = `${text} · Campus Events`;
@@ -36,6 +40,7 @@ function renderNav(route) {
 
 // ---------- Events (the list screen) ----------
 async function eventsScreen(params) {
+  const show = view();
   title('Upcoming events');
   const tag = params.get('tag') ?? '';
   const results = h('div', { 'aria-live': 'polite' }, skeletonCards());
@@ -73,6 +78,7 @@ function eventCard(e) {
 
 // ---------- Event detail ----------
 async function eventScreen(id) {
+  const show = view();
   const box = loading('Loading the event');
   show(box);
   let e;
@@ -134,6 +140,7 @@ function attendeeTable(list) {
 
 // ---------- My events ----------
 async function myScreen() {
+  const show = view();
   title('My events');
   const results = h('div', { 'aria-live': 'polite' }, skeletonCards(2));
   show(h('div', { class: 'page-head' }, h('h1', {}, 'My events')), results);
@@ -151,6 +158,7 @@ async function myScreen() {
 
 // ---------- Clubs ----------
 async function clubsScreen() {
+  const show = view();
   title('Clubs');
   const results = h('div', { 'aria-live': 'polite' }, skeletonCards(3));
   const status = h('div', { 'aria-live': 'polite' });
@@ -192,6 +200,7 @@ async function clubsScreen() {
 
 // ---------- Organise: list of my clubs' events ----------
 async function organiseScreen() {
+  const show = view();
   title('Organise');
   const results = h('div', { 'aria-live': 'polite' }, skeletonCards(2));
   show(h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Organise'), h('p', { class: 'lede' }, 'Events of the clubs you organise.')),
@@ -219,6 +228,7 @@ const localInput = (iso) => {
 };
 
 async function eventFormScreen(id, params) {
+  const show = view();
   const box = loading('Loading the form');
   show(box);
   let clubs; let event = null;
@@ -302,6 +312,7 @@ async function eventFormScreen(id, params) {
 
 // ---------- Sign in / create account ----------
 async function signinScreen(params) {
+  const show = view();
   title('Sign in');
   if (me) return go('#/events');
   let mode = params.get('mode') === 'register' ? 'register' : 'signin';
@@ -344,6 +355,7 @@ async function signinScreen(params) {
 
 // ---------- Account ----------
 function accountScreen() {
+  const show = view();
   title('Account');
   const tokenBox = h('div', { 'aria-live': 'polite' });
   const make = h('button', { class: 'btn', type: 'button', onclick: () => busy(make, 'Creating', async () => {
@@ -370,6 +382,9 @@ async function route() {
   const parts = path.split('/').filter(Boolean);
   const top = parts[0] || 'events';
   renderNav(top);
+  container = h('div');
+  main.replaceChildren(container);
+  const show = view();
   const needsUser = ['my', 'clubs', 'organise', 'account'].includes(top);
   if (needsUser && !me) return go('#/signin');
   if (top === 'events' && parts[1]) await eventScreen(parts[1]);
@@ -386,6 +401,6 @@ async function route() {
 }
 
 window.addEventListener('hashchange', route);
-show(loading('Starting'));
+main.replaceChildren(loading('Starting'));
 await Promise.all([loadMe(), api('/tags').then((d) => { tags = d.tags; }).catch(() => { tags = []; })]);
 route();
