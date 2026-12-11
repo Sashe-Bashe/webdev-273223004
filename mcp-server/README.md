@@ -37,10 +37,38 @@ node mcp-server/check.mjs -- npm run --silent mcp
 It prints one line per check. Fix the failures yourself: the agent may explain a message or review your handler, but it must not write the protocol code for you.
 
 ## How to start it
-<!-- The exact command, so the lecturer can run your server too. -->
+
+```bash
+npm run --silent mcp        # same as: node mcp-server/server.js
+node mcp-server/check.mjs -- npm run --silent mcp   # 12/12 checks passed
+```
+
+Project tools act as the user whose session token is in `MCP_TOKEN` (sign in on the site, then copy the token from **My account**). The two lecture tools need no token.
 
 ## Session transcript
-<!-- Paste one full session: initialize, the reply, tools/list, one good tools/call, one that fails. -->
+
+One session over stdio, `→` is what the client sent, `←` what the server answered (stderr logs omitted).
+
+```text
+→ {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"manual","version":"1"}}}
+← {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"campus-events","version":"1.0.0"},"instructions":"Tools for the Campus Events app: course lectures plus the club events, registrations and the event-details suggestion of the signed-in user."}}
+
+→ {"jsonrpc":"2.0","method":"notifications/initialized"}
+← (no reply: a notification has no id)
+
+→ {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+← {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"find_lecture","description":"Look up one lecture of the Web Development course by its number (1 to 10). Returns its title and the topics it covers.","inputSchema":{"type":"object","properties":{"number":{"type":"integer","minimum":1,"maximum":10,"description":"Lecture number, 1 to 10"}},"required":["number"]}},{"name":"search_lectures","description":"Search the course lectures for a keyword (for example \"OAuth\" or \"testing\") and list every lecture whose title or topics mention it. Use it when you know the subject but not the lecture number.","inputSchema":{"type":"object","properties":{"keyword":{"type":"string","minLength":2,"description":"Word or phrase to look for, case-insensitive"}},"required":["keyword"]}}]}}
+
+→ {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"find_lecture","arguments":{"number":7}}}
+← {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Lecture 7: Evaluating output. Topics: Non-determinism, false positives, when to trust it"}],"isError":false}}
+
+→ {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"find_lecture","arguments":{"number":42}}}
+← {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"There is no lecture 42. Lectures are numbered 1 to 10."}],"isError":true}}
+```
 
 ## The description experiment
-<!-- Three sentences: what you changed in the description, whether the model chose the tool differently, and why you think so. -->
+
+TODO (Aleksandar, in the codespace with Gemini CLI, ~5 minutes): this has to be a real run, not a guess.
+1. Temporarily change the `search_lectures` description to just `"Search lectures."`, start `gemini`, ask "which lecture covers OAuth?" and note which tool it calls.
+2. Put the full description back, ask again in a fresh session, note the tool and arguments.
+3. Replace this block with three sentences: what you changed, whether the choice changed, and why (the model only sees name, description and schema).
