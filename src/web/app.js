@@ -86,7 +86,7 @@ async function eventScreen(id) {
     e = (await api(`/events/${id}`)).event;
   } catch (error) {
     box.cancel();
-    return show(errorState(error, () => eventScreen(id)), h('p', {}, h('a', { href: '#/events' }, 'Back to all events')));
+    return show(errorState(error, () => eventScreen(id)), h('p', { class: 'back' }, h('a', { href: '#/events' }, 'Back to all events')));
   }
   box.cancel();
   title(e.title);
@@ -126,7 +126,7 @@ async function eventScreen(id) {
     h('div', { class: 'row' }, action(), e.canManage ? h('a', { class: 'btn', href: `#/organise/${e.id}/edit` }, 'Edit event') : null),
     status,
     e.canManage ? attendeeTable(e.attendees) : null,
-  ), h('p', {}, h('a', { href: '#/events' }, 'Back to all events')));
+  ), h('p', { class: 'back' }, h('a', { href: '#/events' }, 'Back to all events')));
 }
 
 function attendeeTable(list) {
@@ -323,7 +323,7 @@ async function signinScreen(params) {
     const email = h('input', { id: 's-email', type: 'email', autocomplete: 'email', required: true });
     const name = h('input', { id: 's-name', autocomplete: 'name', required: true, minlength: 2, maxlength: 60 });
     const password = h('input', { id: 's-pass', type: 'password', autocomplete: mode === 'register' ? 'new-password' : 'current-password', required: true, minlength: mode === 'register' ? 8 : 1 });
-    const submit = h('button', { class: 'btn btn-primary', type: 'submit' }, mode === 'register' ? 'Create account' : 'Sign in');
+    const submit = h('button', { class: 'btn btn-primary btn-block', type: 'submit' }, mode === 'register' ? 'Create account' : 'Sign in');
     const form = h('form', { onsubmit: (ev) => {
       ev.preventDefault();
       busy(submit, mode === 'register' ? 'Creating account' : 'Signing in', async () => {
@@ -343,10 +343,10 @@ async function signinScreen(params) {
     show(h('section', { class: 'panel narrow' },
       h('h1', {}, mode === 'register' ? 'Create your account' : 'Sign in'),
       h('p', { class: 'lede' }, 'Book a place at student club events.'),
-      providers.google ? h('a', { class: 'btn', href: '/api/auth/google' }, 'Continue with Google') : h('p', { class: 'meta' }, 'Google sign-in is not set up on this server.'),
+      providers.google ? h('a', { class: 'btn btn-block', href: '/api/auth/google' }, 'Continue with Google') : h('p', { class: 'meta' }, 'Google sign-in is not set up on this server.'),
       h('p', { class: 'divider' }, 'or with email'),
       form,
-      h('p', { class: 'meta' }, mode === 'register' ? 'Already have an account? ' : 'New here? ',
+      h('div', { class: 'switch meta' }, h('span', {}, mode === 'register' ? 'Already have an account?' : 'New here?'),
         h('button', { class: 'btn', type: 'button', onclick: () => { mode = mode === 'register' ? 'signin' : 'register'; status.replaceChildren(); render(); } },
           mode === 'register' ? 'Sign in' : 'Create an account'))));
   };
@@ -370,9 +370,10 @@ function accountScreen() {
   show(h('section', { class: 'panel medium' },
     h('h1', {}, me.name), h('p', { class: 'meta' }, me.email),
     h('div', { class: 'row' }, out),
-    h('h2', {}, 'MCP token'),
-    h('p', {}, 'An agent connected to the Campus Events MCP server acts as you, with exactly your permissions.'),
-    make, tokenBox));
+    h('div', { class: 'panel-section' },
+      h('h2', {}, 'MCP token'),
+      h('p', {}, 'An agent connected to the Campus Events MCP server acts as you, with exactly your permissions.'),
+      make, tokenBox)));
 }
 
 // ---------- Router ----------

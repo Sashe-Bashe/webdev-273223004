@@ -51,7 +51,11 @@ main { max-width: var(--content); margin: 0 auto; padding: var(--space-5) var(--
 .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 .btn-danger { color: var(--color-danger); }
 .btn[disabled], .btn[aria-busy="true"] { opacity: 0.65; cursor: progress; }
-.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin: var(--space-4) 0; }
+form .row, .card .row, .suggestion .row { margin: 0; }
+.btn-block { width: 100%; }
+.switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); margin: var(--space-5) 0 0; }
+form .btn-primary[type="submit"] { margin-top: var(--space-2); }
 
 form { display: grid; gap: var(--space-4); }
 label { display: grid; gap: var(--space-1); font-weight: 600; font-size: var(--text-sm); }
@@ -95,7 +99,10 @@ legend { font-weight: 600; font-size: var(--text-sm); padding: 0 var(--space-1);
 .places.full { color: var(--color-danger); }
 .filters { margin-bottom: var(--space-5); }
 
-.panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-5); box-shadow: var(--shadow-card); }
+.panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-6); box-shadow: var(--shadow-card); }
+.panel-section { border-top: 1px solid var(--color-border); margin-top: var(--space-6); padding-top: var(--space-5); }
+.panel-section > .btn { margin-top: var(--space-2); }
+.panel-section [aria-live] > * { margin-top: var(--space-4); }
 .narrow { max-width: 30rem; margin: 0 auto; }
 .medium { max-width: 44rem; }
 .divider { display: flex; align-items: center; gap: var(--space-3); color: var(--color-muted); font-size: var(--text-sm); margin: var(--space-4) 0; }
@@ -130,3 +137,5 @@ code.token { display: block; padding: var(--space-3); background: var(--color-su
 }
 .toast.show { display: block; }
 main:focus, main:focus-visible { outline: none; } /* focused by the router so screen readers start at the new content; not an interactive control */
+.panel > .tags { margin-bottom: var(--space-4); }
+.back { margin-top: var(--space-5); display: flex; align-items: center; min-height: var(--tap); }
