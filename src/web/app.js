@@ -1,9 +1,11 @@
 // The browser app: a hash router and one function per screen.
 // Every screen renders its four states: loading, empty, error and success.
+import { bindSkip } from './skip.js';
 import { api } from './api.js';
 import { busy, empty, errorState, h, loading, notice, skeletonCards, toast, when } from './ui.js';
 
 const main = document.getElementById('main');
+bindSkip(document.querySelector('.skip'), main);
 const nav = document.getElementById('nav');
 let me = null; // the signed-in user, or null
 let tags = [];
