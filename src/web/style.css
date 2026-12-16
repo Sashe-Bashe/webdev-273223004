@@ -2,6 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
+  overflow-wrap: anywhere;
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
@@ -76,14 +77,15 @@ legend { font-weight: 600; font-size: var(--text-sm); padding: 0 var(--space-1);
 }
 .chip input:checked + span { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 .chip input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.grid-2 { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+.grid-2 { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
 /* Cards and lists */
-.cards { display: grid; gap: var(--space-4); grid-template-columns: 1fr; padding: 0; margin: 0; list-style: none; }
-@media (min-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1024px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+.cards { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); padding: 0; margin: 0; list-style: none; }
+@media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .card {
+  min-width: 0;
   background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md);
   box-shadow: var(--shadow-card); padding: var(--space-4); display: grid; gap: var(--space-2); align-content: start;
   min-height: 11rem; /* reserves space so the list does not jump when content arrives */
