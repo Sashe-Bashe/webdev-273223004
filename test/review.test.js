@@ -63,3 +63,14 @@ test('R5 invalid types are rejected before conversion', async () => {
   await assert.rejects(clubs.create(db, owner, { name: ['Drama'] }), { status: 400 });
   assert.throws(() => auth.checkSignUp({ name: 'Tester', email: 'test@example.test', password: ['long enough'] }), { status: 400 });
 });
+
+test('R10 a failed session insert rolls back sign-up and permits retry', async () => {
+  const input = { name: 'Retry', email: 'retry@example.test', password: 'demo-only-123' };
+  const failSession = connection => ({ ...connection, query(sql, params) {
+    if (/INSERT INTO sessions/i.test(sql)) throw new Error('test session failure');
+    return connection.query(sql, params);
+  } });
+  const broken = { ...failSession(db), tx: fn => db.tx(tx => fn(failSession(tx))) };
+  await assert.rejects(auth.register(broken, input), /test session failure/);
+  assert.equal((await auth.register(db, input)).user.email, input.email);
+});
