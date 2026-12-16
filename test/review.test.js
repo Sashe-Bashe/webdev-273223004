@@ -40,3 +40,11 @@ test('R2 AC-9 check the clock after the event lock is acquired', async (t) => {
   await assert.rejects(register(queued, member, event.id), { status: 409 });
   assert.equal((await events.get(db, member, event.id)).registeredByMe, false);
 });
+
+test('R3 two simultaneous departures leave exactly one organiser', async () => {
+  const club = await clubs.create(db, owner, { name: 'Drama society' });
+  await db.query("INSERT INTO club_members (club_id,user_id,role) VALUES ($1,$2,'organiser')", [club.id, member.id]);
+  const results = await Promise.allSettled([owner, member].map(u => clubs.leave(db, u, club.id)));
+  assert.deepEqual(results.map(r => r.reason?.status ?? 204).sort(), [204,409]);
+  assert.equal((await clubs.list(db, owner)).find(c => c.id === club.id).memberCount, 1);
+});
