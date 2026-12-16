@@ -7,13 +7,13 @@ import * as registrations from '../data/registrations.js';
 import { requireUser } from './auth.js';
 import { get } from './events.js';
 
-export async function register(db, user, eventId, now = new Date()) {
+export async function register(db, user, eventId, now) {
   requireUser(user);
   const id = toId(eventId, 'That event');
   await db.tx(async (t) => {
     const event = await events.lockForUpdate(t, id);
     if (!event) throw notFound('That event does not exist.');
-    if (new Date(event.startsAt) <= now) throw conflict('This event has already started.');
+    if (new Date(event.startsAt) <= (now ?? new Date())) throw conflict('This event has already started.');
     if (await registrations.exists(t, id, user.id)) throw conflict('You are already registered for this event.');
     if ((await registrations.count(t, id)) >= event.capacity) throw conflict('This event is full.');
     await registrations.create(t, id, user.id);
