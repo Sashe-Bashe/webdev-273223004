@@ -34,13 +34,16 @@ export async function join(db, user, clubId) {
 
 export async function leave(db, user, clubId) {
   requireUser(user);
-  const club = await existing(db, clubId);
-  const role = await clubs.role(db, club.id, user.id);
-  if (!role) throw notFound('You are not in this club.');
-  if (role === 'organiser' && (await clubs.organiserCount(db, club.id)) === 1) {
-    throw conflict('You are the only organiser, so the club would have nobody to run it.');
-  }
-  await clubs.removeMember(db, club.id, user.id);
+  await db.tx(async (t) => {
+    const club = await clubs.lockForUpdate(t, toId(clubId, 'That club'));
+    if (!club) throw notFound('That club does not exist.');
+    const role = await clubs.role(t, club.id, user.id);
+    if (!role) throw notFound('You are not in this club.');
+    if (role === 'organiser' && (await clubs.organiserCount(t, club.id)) === 1) {
+      throw conflict('You are the only organiser, so the club would have nobody to run it.');
+    }
+    await clubs.removeMember(t, club.id, user.id);
+  });
 }
 
 export const organisedBy = (db, user) => clubs.organisedBy(db, requireUser(user).id);

@@ -10,6 +10,7 @@ export const list = (db, userId) =>
   );
 
 export const byId = (db, id) => db.one(`SELECT ${CLUB} FROM clubs c WHERE c.id = $1`, [id]);
+export const lockForUpdate = (db, id) => db.one('SELECT id FROM clubs WHERE id = $1 FOR UPDATE', [id]);
 export const byName = (db, name) => db.one(`SELECT ${CLUB} FROM clubs c WHERE lower(c.name) = lower($1)`, [name]);
 
 export const create = (db, { name, description }) =>
