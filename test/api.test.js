@@ -230,3 +230,9 @@ test('R6 origin checks precede JSON parsing and session resolution', async () =>
   });
   assert.equal(response.status, 403);
 });
+
+test('R9 malformed cookie values are ignored independently', async () => {
+  assert.deepEqual(parseCookies('other=%; theme=dark'), { theme: 'dark' });
+  assert.equal((await call('/api/me', { cookie: 'sid=%' })).status, 401);
+  assert.equal((await call('/health', { cookie: 'sid=%' })).status, 200);
+});
