@@ -16,3 +16,9 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Checkpoints: ran `node checks/ex2.mjs` and `ex3.mjs` after the spec and the backend; ran the whole suite after each fix; opened every screen at 380/768/1280 in Chrome; ran the production path on a real PostgreSQL 16.
 - Went wrong: (1) `/api/events/abc` gave a 500 from Postgres, so ids now go through `toId()` (new AC-23). (2) The sign-in rate limiter locked the tests out after 20 sign-ups. (3) A slow screen drew over the next screen after navigation; found only in the browser. (4) The signed-out menu printed "nullnullnull". (5) The first DEFENSE notes and the description experiment were written as if they had happened; replaced with TODOs, because only a real run counts. (6) Gemini 2.5 Flash thinking tokens could eat `maxOutputTokens`, so thinking is switched off.
 - Changed by hand: TODO (Aleksandar): note here what you change after reading the code.
+
+## 2026-12-16 · Exercise 5 peer review
+
+Codex added tests for R1 through R10 on codex/peer-review-fixes. GitHub run 49846145392 recorded the failures before any fixes. Run 49846927261 passed after the fixes. REVIEW.md links the individual commits. No test threshold or workflow was changed.
+
+The local Chrome layout fixture used the actual frontend and synthetic event data. The live Vercel deployment uses a separate Neon database. Its first build needed a public output file, so the preview now includes robots.txt to discourage indexing. Real Google and Gemini credentials were not used.

@@ -1,7 +1,7 @@
 # Defence notes
 
-> Draft written with Claude on 2026-12-12 from the code as it is. Before the defence: read every
-> file named here, rewrite each answer in your own words, and change anything you would say differently.
+> Study notes updated after the 16 December peer review. Rehearse the demo locally with seeded data.
+> The live Vercel database starts empty. On Vercel migrations run at build time.
 > The committee asks whether the system is yours. These notes only help if you can say them without reading.
 
 ## What it does
@@ -25,13 +25,17 @@ Campus Events lets TU Sofia students find upcoming events of the student clubs a
 
 ## How I know it works
 
-- `npm test`: 73 tests, every one of the 23 acceptance criteria named in a test title (`grep -rn "AC-7" test/`). The model is always a fake client.
-- `npm run coverage`: service layer 100% lines and functions (≥96% branches per file), whole `src/` 95.7% lines. Coverage only says the code ran; it does not say the assertions are good, which is why each AC test checks the database row as well as the response.
+- 83 tests cover the 23 acceptance criteria and ten peer-review cases. See test/review.test.js, test/api.test.js and test/accessibility.test.js.
+- Coverage from the local run was 100% of service lines and functions, 99.17% of service branches and 95.80% of backend lines. Browser layout requires a separate check.
 - By hand / in a browser: the keyboard-only flow, the four states and the model fallback in Playwright (`docs/ui/`), contrast with `scripts/contrast.mjs`, and the production path on a real PostgreSQL 16, including 8 parallel requests for one seat (1 won, 7 refused).
 
 ## What is wrong with it
 
-From READINESS.md, ranked: (1) not deployed yet, so Google, Neon and Render have not been tested together; (2) Google sign-in and (3) the real Gemini call have never run against the real services; (4) the rate limiter is in memory and resets on deploy; (5) Exercise 5 review not done; (6) the Docker image has been built by CI but never run as a container yet; (7) My events runs one query per event; (8) four round trips before the events list.
+The live preview uses Neon and Vercel. Google and Gemini require separate credentials and live testing. The in-memory rate limiter is per instance. My Events still loads each event separately. See READINESS.md for the remaining limitations.
+
+## Peer review example
+
+R2 exposed a timing gap. A request can arrive before an event starts and wait behind another booking. The service now checks the time after it acquires the event lock. The test advances a controlled clock during that wait and verifies a 409 and no new registration.
 
 ## The thing in this repository I did not write and cannot explain
 

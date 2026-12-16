@@ -1,22 +1,22 @@
 # Readiness report
 
-Written 2026-12-12, before the first production deploy. Every claim says how it was checked. Items marked **TODO** need the live deployment and are Aleksandar's to do (steps in the Live URL section).
+Updated 16 December 2026 after the peer review. Earlier measurements below describe the local test environment.
 
 ## Live URL
 
-- **TODO, not deployed yet.** Target: `https://campus-events-273223004.onrender.com` (Render, Docker, free plan) with the database on Neon (free Postgres).
-- Steps: 1) create a Neon project, copy its connection string; 2) on Render, New → Blueprint → this repository (it reads `render.yaml`), fill in the `sync: false` variables below; 3) when it is live, put the URL in `course.json` → `liveUrl` and in the Google OAuth client's redirect URIs; 4) run `DATABASE_URL=<neon url> DEMO_PASSWORD=<yours> npm run seed` once from the codespace.
-- How I checked so far: the production code path was run locally with `NODE_ENV=production` against a real PostgreSQL 16 through `pg` (seed, sign in, register, the full-event refusal). `node checks/ex4.mjs <url>` checks `/health` and the page once it is live.
+- [Campus Events](https://campus-events-273223004.vercel.app) runs on Vercel with a dedicated Neon Postgres database in Frankfurt.
+- The deployment build runs numbered migrations before serving traffic. The preview has no demo accounts or seeded events. Use the local seed command in README.md for a populated demonstration.
+- Verified the public home page, /health and /api/events on 16 December. Chrome rendered the empty state. The Exercise 4 checker passed all 34 checks. Google OAuth and Gemini remain unconfigured.
 
 ## Environment variables
 
 | Variable | Secret? | Where it lives | What breaks without it |
 |---|---|---|---|
-| `DATABASE_URL` | yes | Render env | nothing starts (locally: falls back to embedded PGlite in `.data/`) |
-| `PUBLIC_BASE_URL` | no | Render env | Google redirect URI is wrong, sign-in with Google fails |
-| `NODE_ENV=production` | no | `render.yaml` | session cookie is sent without `Secure` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret: yes | Render env, Codespaces secrets | the Google button is hidden; password sign-in still works |
-| `GEMINI_API_KEY` | yes | Render env, Codespaces secrets | suggestions use the fallback; everything else works |
+| `DATABASE_URL` | yes | Vercel settings | nothing starts (locally: falls back to embedded PGlite in `.data/`) |
+| `PUBLIC_BASE_URL` | no | Vercel settings | Google redirect URI is wrong, sign-in with Google fails |
+| `NODE_ENV=production` | no | Vercel runtime | session cookie is sent without `Secure` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret: yes | Vercel settings, Codespaces secrets | the Google button is hidden; password sign-in still works |
+| `GEMINI_API_KEY` | yes | Vercel settings, Codespaces secrets | suggestions use the fallback; everything else works |
 | `MODEL_NAME`, `MODEL_TIMEOUT_MS` | no | `render.yaml` / defaults | defaults: `gemini-2.5-flash`, 8000 ms |
 | `MCP_TOKEN` | yes | the agent's environment only | project MCP tools answer "Not signed in" |
 | `DEMO_PASSWORD` | yes | your shell, only when seeding | `npm run seed` refuses to run |
@@ -26,7 +26,7 @@ How I checked: `grep -rn "process.env" src scripts` shows every variable is read
 ## What happens when things fail
 
 - **The model is slow, down, rate-limited or has no key:** an 8 s timeout, then the deterministic keyword fallback, labelled as such. How I checked: `test/suggest.test.js` (AC-14, AC-15) and `docs/ui/model-fallback.png`.
-- **The free Render service is asleep:** the first request takes 30–60 s; every screen shows a loading state at once, and after 3 s it says the server is waking up. How I checked: Playwright with a 4 s delay (`docs/ui/state-loading.png`).
+- A cold start may delay the first response. The UI shows loading feedback and a wake-up message after three seconds. See docs/ui/state-loading.png for a simulated delay.
 - **The database is unreachable or throws:** the API answers 500 with "Something went wrong on our side. Please try again." and logs the error; no stack trace reaches the browser. How I checked: `test/api.test.js` "an unexpected fault is a 500 with a sentence".
 - **Two people take the last place at once:** the event row is locked (`SELECT … FOR UPDATE`) inside a transaction, so one wins. How I checked: `test/rules.test.js` AC-7 race test, and a manual run on PostgreSQL 16 with 8 parallel requests: 1 registered, 7 refused.
 - **Google is down or the code is bad:** "Google sign-in failed. Please try again." on the sign-in screen; password sign-in is unaffected. How I checked: `test/oauth.test.js`.
@@ -61,12 +61,12 @@ Four round trips before the list. The module imports could be preloaded with `<l
 
 ## Known gaps, ranked by risk
 
-1. **Not deployed yet**, so the live URL, Google redirect URIs and Neon have not been tested together. Highest risk on defence day.
+1. **The public database starts empty.** Use a local seeded copy for the full defence scenario or create a club and an upcoming event before demonstrating registration.
 2. **Google sign-in has never run against the real Google** (only with an injected exchange). The id_token is trusted because it came straight from Google over TLS, without checking its signature against Google's keys; acceptable for the authorization-code flow, but say so if asked.
 3. **The real Gemini call has never run** (no key in this workspace); only the fake client and a fake `fetch`. Run one suggestion with a real key before the defence.
 4. **The rate limiter is in memory**: it resets on every deploy or restart and would not work with two instances.
-5. **Exercise 5 (peer review) is not done**: `REVIEW.md` and the `test(Rn)` / `fix(Rn)` commits need a review partner.
-6. **The Docker image has only been built by CI** (GitHub Actions, green on 2026-12-12), never run as a container; Render's first deploy will be its first real run.
+5. **Independent review evidence.** See REVIEW.md for all ten responses. An additional independent review pass has not been recorded.
+6. **Docker** builds in CI. The Vercel preview uses the Express function entry point, so container runtime behavior still needs separate verification.
 7. **My events does one query per event** (`registrations.mine`), fine for tens of events, slow for thousands.
 8. **The waterfall has four round trips** (see above).
 9. **No account deletion or data export.**

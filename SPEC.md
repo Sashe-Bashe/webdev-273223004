@@ -18,10 +18,10 @@ Club events.
 - No chat or comments on events.
 
 ## Constraints
-- Stack: Node.js 22, Express 4, PostgreSQL. Production uses a hosted Postgres (Neon); local development and the test suite use PGlite, which is real Postgres compiled to WebAssembly, so the same SQL and migrations run everywhere.
+- Stack: Node.js 22.9 or later, Express 4, PostgreSQL. Production uses a hosted Postgres (Neon); local development and the test suite use PGlite, which is real Postgres compiled to WebAssembly, so the same SQL and migrations run everywhere.
 - Plain HTML, CSS and JavaScript in the browser, served by the same Express app. No front-end framework and no build step.
-- Deployed as one Docker image on Render's free plan, which sleeps when idle; the UI must cope with a 30–60 s cold start.
-- The repository is public: every key and secret lives in Codespaces secrets or Render environment variables.
+- The public course preview uses Vercel and Neon. Docker remains a supported build target. The interface must handle delayed responses during a cold start.
+- The repository is public: every key and secret lives in Codespaces secrets or Vercel environment variables.
 - Free model quota is shared and small, so the app must work fully without a model key.
 
 ## The model feature
@@ -77,10 +77,10 @@ Where my code does not match the layering: `src/services/auth.js` builds the coo
 - [AC-6] A signed-in member who registers for an upcoming event with free places sees "You're registered", one row appears in `registrations`, and places left drops by one.
 - [AC-7] A member who registers for a full event sees "This event is full" (409) and no row is added to `registrations`.
 - [AC-8] A member who registers twice for the same event sees "You are already registered for this event" (409).
-- [AC-9] A member who tries to register for an event that has already started sees "This event has already started" (409).
+- [AC-9] A member whose event has started by the time the registration transaction acquires the event lock sees "This event has already started" (409).
 - [AC-10] A member who cancels their registration no longer sees the event on My events; only their own row is deleted, and cancelling a registration they do not have answers 404.
 - [AC-11] Only an organiser of the club can create, edit or delete its events; anyone else gets 403 "Only organisers of this club can do that", through the API and through MCP alike.
-- [AC-12] An organiser who lowers capacity below the number already registered sees "Capacity cannot be lower than the 3 people already registered" (409) and the event is unchanged.
+- [AC-12] An event that has already started cannot be edited or rescheduled (409). An organiser who lowers capacity below the number already registered sees "Capacity cannot be lower than the 3 people already registered" (409) and the event is unchanged.
 - [AC-13] An organiser who asks for a suggestion gets a title of at most 80 characters and only tags from the fixed list, shown as a suggestion; no `events` row exists until they press Create event.
 - [AC-14] When the model has no key, times out, is rate-limited or errors, the suggestion still arrives with `source: "fallback"` and the screen says the AI suggestion is unavailable.
 - [AC-15] Model output with a tag that is not on the list, an empty title or invalid JSON is not shown; the fallback is used instead.
@@ -125,7 +125,7 @@ Every test title starts with the criterion id it proves, so `grep -rn "AC-7" tes
 | AC-23 | `test/api.test.js` · AC-23 an id that is not a number is 404, not 500 |
 
 ## Spec vs result
-- Passed: all 23 criteria have a passing test (`npm test`, 73 tests). AC-7 also has a race test: on real PostgreSQL 16, eight simultaneous requests for a one-place event gave exactly one registration and seven "This event is full".
+- Passed: all 23 criteria have a passing test (`npm test`, 83 tests). AC-7 also has a race test: on real PostgreSQL 16, eight simultaneous requests for a one-place event gave exactly one registration and seven "This event is full".
 - Missed by the first build, found by the tests:
   - `GET /api/events/abc` passed `NaN` straight to Postgres and answered 500 with "invalid input syntax for type integer". Ids from a URL or a tool argument now go through `toId()` in `src/errors.js` and answer 404. This became a new criterion, **AC-23** (the real change to this spec).
   - The sign-in rate limiter (20 attempts per 10 minutes per address) counted sign-ups too, so the API tests locked themselves out after 20 accounts. The limit is now passed into `createApp`, and a separate test checks that the 4th attempt against a limit of 3 gets 429.

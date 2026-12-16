@@ -62,3 +62,7 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
 ![Events at 380 px](ui/events-380.png)
 ![Loading](ui/state-loading.png) ![Empty](ui/state-empty.png) ![Error](ui/state-error.png) ![Success](ui/state-success.png)
 ![Model thinking](ui/model-thinking.png) ![Model fallback](ui/model-fallback.png) ![Model failed](ui/model-failed.png)
+
+## 16 December peer review retest
+
+Chrome rendered three synthetic cards at each width with unbroken club names (60 characters), titles (80) and locations (120). The document widths were 365, 753 and 1280 CSS pixels in 380, 768 and 1280 pixel frames. The first two measurements exclude the vertical scrollbar. No horizontal scrolling was needed. Activating Skip to content preserved the tech filter. On the deployed home page Enter moved focus to main without routing away.

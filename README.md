@@ -8,12 +8,12 @@ Students find upcoming events of the student clubs and book a place; organisers 
 npm install
 DEMO_PASSWORD=choose-one npm run seed   # two demo accounts, three clubs, three events
 npm start                               # http://localhost:3000, embedded Postgres (PGlite) in .data/
-npm test                                # 73 tests, every acceptance criterion by id
+npm test                                # 83 tests, including R1 through R10
 npm run coverage                        # services 100% lines, all of src 80%
 npm run mcp:check                       # MCP server, 12/12
 ```
 
-Production: Docker on Render (`render.yaml`) with Neon Postgres. Every secret lives in Render or Codespaces settings; see `.env.example`.
+[Live course preview](https://campus-events-273223004.vercel.app) uses Express on Vercel and a dedicated Neon database. The build applies migrations using scripts/vercel-build.js. The serverless entry point is api/index.js. The Dockerfile and Render blueprint remain available for self-hosting.
 
 ---
 
