@@ -48,3 +48,9 @@ test('R3 two simultaneous departures leave exactly one organiser', async () => {
   assert.deepEqual(results.map(r => r.reason?.status ?? 204).sort(), [204,409]);
   assert.equal((await clubs.list(db, owner)).find(c => c.id === club.id).memberCount, 1);
 });
+
+test('R4 a started event cannot be moved back into upcoming events', async () => {
+  const { event } = await makeClubWithEvent(db, owner);
+  await db.query('UPDATE events SET starts_at=$1 WHERE id=$2', [inDays(-1), event.id]);
+  await assert.rejects(events.update(db, owner, event.id, { startsAt: inDays(1) }), { status: 409 });
+});
