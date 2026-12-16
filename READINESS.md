@@ -4,10 +4,10 @@ Updated 16 December 2026 after the peer review. Earlier measurements below descr
 
 ## Live URL
 
-- [Campus Events on Render](https://campus-events-63xx.onrender.com) runs the Docker image from codex/peer-review-fixes. On 16 December the service returned HTTP 200 on /health and passed 34/34 Exercise 4 checks. Verify Google login and a live suggestion separately.
+- [Campus Events on Render](https://campus-events-63xx.onrender.com) runs the Docker image from codex/peer-review-fixes. On 16 December the service returned HTTP 200 on /health and passed 34/34 Exercise 4 checks. The live checks below used the Render service on 16 December 2026.
 - [Separate preview](https://campus-events-273223004.vercel.app) runs on Vercel with a dedicated Neon Postgres database in Frankfurt.
 - The deployment build runs numbered migrations before serving traffic. The preview has no demo accounts or seeded events. Use the local seed command in README.md for a populated demonstration.
-- Verified the public home page, /health and /api/events on 16 December. Chrome rendered the empty state. The Exercise 4 checker passed all 34 checks. Google OAuth and Gemini remain unconfigured.
+- Verified the public home page, /health and /api/events on 16 December. Chrome rendered the empty state. The Exercise 4 checker passed all 34 checks. Google OAuth and Gemini were tested on Render, separately from this Vercel preview.
 
 ## Environment variables
 
@@ -62,9 +62,9 @@ Four round trips before the list. The module imports could be preloaded with `<l
 
 ## Known gaps, ranked by risk
 
-1. **The public database starts empty.** Use a local seeded copy for the full defence scenario or create a club and an upcoming event before demonstrating registration.
-2. **Google sign-in has never run against the real Google** (only with an injected exchange). The id_token is trusted because it came straight from Google over TLS, without checking its signature against Google's keys; acceptable for the authorization-code flow, but say so if asked.
-3. **The real Gemini call has never run** (no key in this workspace); only the fake client and a fake `fetch`. Run one suggestion with a real key before the defence.
+1. **Live booking demo.** The Robotics Lab demo club has a one-seat Beginner Robotics Workshop. Booking filled it and put the event in My events. Cancelling restored the seat after refresh. Local seed data is separate.
+2. **Google sign-in.** A real test account completed Google consent and returned to the existing Campus Events account on Render. The OAuth app remains in testing mode. The server checks issuer, audience and expiry on the ID token received directly over TLS. It does not independently verify its signature.
+3. **Gemini.** A fictional robotics description produced an AI suggestion on Render, labelled as unsaved. The organiser accepted “Beginner Robotics Workshop” with tags tech and workshop before publishing. The automated tests still use a fake provider for repeatability.
 4. **The rate limiter is in memory**: it resets on every deploy or restart and would not work with two instances.
 5. **Independent review evidence.** See REVIEW.md for all ten responses. An additional independent review pass has not been recorded.
 6. **Docker** builds in CI. Render starts the container and serves /health. The Vercel preview uses the Express function entry point.

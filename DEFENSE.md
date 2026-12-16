@@ -31,7 +31,7 @@ Campus Events lets TU Sofia students find upcoming events of the student clubs a
 
 ## What is wrong with it
 
-The course deployment runs on Render. Vercel hosts a separate preview. Google and Gemini require separate credentials and live testing. The in-memory rate limiter is per instance. My Events still loads each event separately. See READINESS.md for the remaining limitations.
+The course deployment runs on Render. Vercel hosts a separate preview. Google sign-in and Gemini suggestions both worked on Render on 16 December. Use the one-seat Beginner Robotics Workshop to show booking and cancellation. The local demo runs without credentials to demonstrate the fallback. The in-memory rate limiter is per instance. My Events still loads each event separately. See READINESS.md for the remaining limitations.
 
 ## Peer review example
 
