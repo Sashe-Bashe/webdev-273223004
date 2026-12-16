@@ -223,3 +223,10 @@ test('an unexpected fault is a 500 with a sentence, never a stack trace', async 
   assert.equal(res.status, 500);
   assert.equal(body.error, 'Something went wrong on our side. Please try again.');
 });
+
+test('R6 origin checks precede JSON parsing and session resolution', async () => {
+  const response = await call('/api/auth/login', {
+    method: 'POST', headers: { origin: 'https://other.example' }, body: '{invalid',
+  });
+  assert.equal(response.status, 403);
+});
