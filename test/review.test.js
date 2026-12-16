@@ -27,3 +27,16 @@ test('R1 rejected logins each run one password derivation', async () => {
     assert.equal(count, 1);
   }
 });
+
+test('R2 AC-9 check the clock after the event lock is acquired', async (t) => {
+  const { event } = await makeClubWithEvent(db, owner);
+  const start = new Date(event.startsAt).getTime();
+  t.mock.timers.enable({ apis: ['Date'], now: start - 1000 });
+  const queued = { ...db, tx: fn => db.tx(tx => fn({ ...tx, async one(sql, args) {
+    const row = await tx.one(sql, args);
+    if (/FOR UPDATE/i.test(sql)) t.mock.timers.tick(1000);
+    return row;
+  } })) };
+  await assert.rejects(register(queued, member, event.id), { status: 409 });
+  assert.equal((await events.get(db, member, event.id)).registeredByMe, false);
+});
