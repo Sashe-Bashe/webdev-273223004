@@ -56,8 +56,11 @@ export async function register(db, input) {
       ? 'An account with this email already exists. Sign in instead.'
       : 'This email already has an account through Google. Use "Continue with Google".');
   }
-  const user = await users.create(db, { email, name, passwordHash: await hashPassword(password) });
-  return { user: publicUser(user), token: await startSession(db, user.id) };
+  const passwordHash = await hashPassword(password);
+  return db.tx(async (t) => {
+    const user = await users.create(t, { email, name, passwordHash });
+    return { user: publicUser(user), token: await startSession(t, user.id) };
+  });
 }
 
 export async function login(db, { email, password }) {
