@@ -16,7 +16,13 @@ export const conflict = (m) => new AppError(409, m);
 
 /** An id from a URL or a tool argument: a positive whole number, or the thing does not exist. */
 export function toId(value, what = 'That') {
-  const id = Number(value);
+  const id = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
   if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) throw notFound(`${what} does not exist.`);
   return id;
+}
+
+/** Missing optional text defaults to empty. Structured values are never coerced. */
+export function textField(value = '') {
+  if (typeof value !== 'string') throw badRequest('Expected a text value.');
+  return value;
 }

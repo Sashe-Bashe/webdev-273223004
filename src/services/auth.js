@@ -9,7 +9,7 @@
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { config } from '../config.js';
-import { badRequest, conflict, unauthorized } from '../errors.js';
+import { textField, badRequest, conflict, unauthorized } from '../errors.js';
 import * as users from '../data/users.js';
 
 const scrypt = promisify(scryptCb);
@@ -40,7 +40,7 @@ export async function startSession(db, userId, kind = 'web') {
 }
 
 export function checkSignUp({ email, name, password }) {
-  const clean = { email: String(email ?? '').trim(), name: String(name ?? '').trim(), password: String(password ?? '') };
+  const clean = { email: textField(email).trim(), name: textField(name).trim(), password: textField(password) };
   if (!EMAIL.test(clean.email)) throw badRequest('Enter a valid email address.');
   if (clean.name.length < 2 || clean.name.length > 60) throw badRequest('Enter your name (2 to 60 characters).');
   if (clean.password.length < 8) throw badRequest('Use a password of at least 8 characters.');
@@ -64,9 +64,9 @@ export async function register(db, input) {
 }
 
 export async function login(db, { email, password }) {
-  const user = await users.byEmail(db, String(email ?? '').trim());
+  const user = await users.byEmail(db, textField(email).trim());
   // Same sentence whether the email is unknown or the password is wrong: no account probing.
-  const ok = await verifyPassword(String(password ?? ''), user?.passwordHash);
+  const ok = await verifyPassword(textField(password), user?.passwordHash);
   if (!ok) throw unauthorized('Email or password is incorrect.');
   return { user: publicUser(user), token: await startSession(db, user.id) };
 }

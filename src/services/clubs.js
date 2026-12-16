@@ -1,5 +1,5 @@
 // Clubs and who belongs to them. Whoever creates a club is its organiser.
-import { badRequest, conflict, notFound, toId } from '../errors.js';
+import { textField, badRequest, conflict, notFound, toId } from '../errors.js';
 import * as clubs from '../data/clubs.js';
 import { requireUser } from './auth.js';
 
@@ -7,7 +7,7 @@ export const list = (db, user) => clubs.list(db, user?.id);
 
 export async function create(db, user, { name, description }) {
   requireUser(user);
-  const clean = { name: String(name ?? '').trim(), description: String(description ?? '').trim() };
+  const clean = { name: textField(name).trim(), description: textField(description).trim() };
   if (clean.name.length < 3 || clean.name.length > 60) throw badRequest('A club name is 3 to 60 characters long.');
   if (clean.description.length > 500) throw badRequest('Keep the club description under 500 characters.');
   return db.tx(async (t) => {

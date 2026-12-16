@@ -2,7 +2,7 @@
 // The authorization rule of the whole app lives in requireOrganiser(): only an organiser of
 // the event's own club may create, edit or delete it. The HTTP routes and the MCP tools both
 // end up here, so there is exactly one copy of that rule.
-import { badRequest, conflict, forbidden, notFound, toId } from '../errors.js';
+import { textField, badRequest, conflict, forbidden, notFound, toId } from '../errors.js';
 import * as clubs from '../data/clubs.js';
 import * as events from '../data/events.js';
 import * as registrations from '../data/registrations.js';
@@ -17,12 +17,14 @@ export async function requireOrganiser(db, user, clubId) {
 }
 
 export function checkEvent(input, now = new Date()) {
-  const title = String(input.title ?? '').trim();
-  const location = String(input.location ?? '').trim();
-  const description = String(input.description ?? '').trim();
-  const capacity = Number(input.capacity);
-  const startsAt = new Date(input.startsAt);
-  const tags = [...new Set(Array.isArray(input.tags) ? input.tags.map(String) : [])];
+  const title = textField(input.title).trim();
+  const location = textField(input.location).trim();
+  const description = textField(input.description).trim();
+  const capacity = input.capacity;
+  const startsAt = new Date(input.startsAt instanceof Date ? input.startsAt : textField(input.startsAt));
+  const rawTags = input.tags === undefined ? [] : input.tags;
+  if (!Array.isArray(rawTags) || rawTags.some(tag => typeof tag !== 'string')) throw badRequest('Choose tags from the list.');
+  const tags = [...new Set(rawTags)];
 
   if (title.length < 3 || title.length > 80) throw badRequest('The title is 3 to 80 characters long.');
   if (location.length < 2 || location.length > 120) throw badRequest('Say where the event happens (2 to 120 characters).');

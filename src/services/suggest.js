@@ -8,7 +8,7 @@
 //  4. Nothing is saved. The organiser sees a suggestion and decides; only "Create event" saves.
 //
 // What leaves the app: the description text the organiser typed, and nothing else.
-import { badRequest, forbidden } from '../errors.js';
+import { textField, badRequest, forbidden } from '../errors.js';
 import * as clubs from '../data/clubs.js';
 import * as modelCalls from '../data/modelCalls.js';
 import { ModelError, geminiClient } from '../model/gemini.js';
@@ -62,7 +62,7 @@ ${description}
 export async function suggest(db, user, input, { client = geminiClient(), now = () => Date.now() } = {}) {
   requireUser(user);
   if ((await clubs.organisedBy(db, user.id)).length === 0) throw forbidden('Only club organisers can ask for suggestions.');
-  const description = String(input?.description ?? '').trim();
+  const description = textField(input?.description).trim();
   if (description.length < 10) throw badRequest('Write at least a sentence about the event first.');
   if (description.length > 2000) throw badRequest('Keep the description under 2000 characters.');
 
