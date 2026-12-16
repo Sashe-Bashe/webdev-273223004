@@ -61,17 +61,19 @@ export async function create(db, user, clubId, input) {
 }
 
 export async function update(db, user, id, input) {
-  const before = await events.byId(db, toId(id, 'That event'));
-  if (!before) throw notFound('That event does not exist.');
-  await requireOrganiser(db, user, before.clubId);
-  const clean = checkEvent({ ...before, ...input });
+  const eventId = toId(id, 'That event');
   await db.tx(async (t) => {
-    await events.lockForUpdate(t, before.id);
+    const locked = await events.lockForUpdate(t, eventId);
+    if (!locked) throw notFound('That event does not exist.');
+    await requireOrganiser(t, user, locked.clubId);
+    if (new Date(locked.startsAt) <= new Date()) throw conflict('This event has already started.');
+    const before = await events.byId(t, eventId);
+    const clean = checkEvent({ ...before, ...input });
     const taken = await registrations.count(t, before.id);
     if (clean.capacity < taken) throw conflict(`Capacity cannot be lower than the ${taken} people already registered.`);
     await events.update(t, before.id, clean);
   });
-  return get(db, user, before.id);
+  return get(db, user, eventId);
 }
 
 export async function remove(db, user, id) {
