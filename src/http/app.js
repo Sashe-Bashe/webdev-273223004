@@ -64,9 +64,10 @@ export function createApp(db, deps = {}) {
     });
     next();
   });
-  app.use(express.json({ limit: '20kb' }));
+  app.get('/health', (req, res) => res.json({ ok: true }));
+  app.use('/api', csrfGuard, express.json({ limit: '20kb' }));
 
-  app.use(async (req, res, next) => {
+  app.use('/api', async (req, res, next) => {
     try {
       req.token = parseCookies(req.headers.cookie)[SESSION_COOKIE] || null;
       req.user = await userForToken(db, req.token);
@@ -76,8 +77,7 @@ export function createApp(db, deps = {}) {
     }
   });
 
-  app.get('/health', (req, res) => res.json({ ok: true }));
-  app.use('/api', csrfGuard, routes(db, deps));
+  app.use('/api', routes(db, deps));
   app.use('/api', (req, res) => res.status(404).json({ error: 'There is no such API endpoint.' }));
 
   app.use(express.static(webDir, { extensions: ['html'] }));
