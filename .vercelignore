@@ -1,0 +1,9 @@
+.data
+.env*
+test
+docs
+checks
+mcp-server
+.github
+*.md
+coverage

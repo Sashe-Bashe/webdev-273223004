@@ -20,3 +20,5 @@ coverage/
 # editor and OS files
 .DS_Store
 .data/
+.vercel
+.env*

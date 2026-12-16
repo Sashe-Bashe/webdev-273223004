@@ -1,0 +1,8 @@
+{
+  "framework": null,
+  "buildCommand": "node scripts/vercel-build.js",
+  "outputDirectory": "public",
+  "regions": ["fra1"],
+  "functions": { "api/index.js": { "includeFiles": "src/web/**" } },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+}
