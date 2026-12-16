@@ -54,3 +54,12 @@ test('R4 a started event cannot be moved back into upcoming events', async () =>
   await db.query('UPDATE events SET starts_at=$1 WHERE id=$2', [inDays(-1), event.id]);
   await assert.rejects(events.update(db, owner, event.id, { startsAt: inDays(1) }), { status: 409 });
 });
+
+test('R5 invalid types are rejected before conversion', async () => {
+  const valid = { title: 'Chess', location: 'Hall', capacity: 5, startsAt: inDays(2) };
+  for (const patch of [{ title: ['Chess'] }, { capacity: true }, { tags: 'tech' }, { tags: [['tech']] }, { startsAt: [valid.startsAt] }]) {
+    assert.throws(() => events.checkEvent({ ...valid, ...patch }), { status: 400 });
+  }
+  await assert.rejects(clubs.create(db, owner, { name: ['Drama'] }), { status: 400 });
+  assert.throws(() => auth.checkSignUp({ name: 'Tester', email: 'test@example.test', password: ['long enough'] }), { status: 400 });
+});
