@@ -26,10 +26,10 @@ export async function hashPassword(password) {
 
 export async function verifyPassword(password, stored) {
   const [scheme, salt, hash] = String(stored ?? '').split('$');
-  if (scheme !== 'scrypt' || !salt || !hash) return false;
-  const expected = Buffer.from(hash, 'base64');
-  const actual = await scrypt(password, Buffer.from(salt, 'base64'), expected.length);
-  return timingSafeEqual(actual, expected);
+  // Keep the derivation cost the same for absent and Google-only accounts.
+  const expected = Buffer.from(hash ?? '', 'base64');
+  const actual = await scrypt(password, Buffer.from(salt ?? '', 'base64'), 64);
+  return scheme === 'scrypt' && Boolean(salt) && expected.length === 64 && timingSafeEqual(actual, expected);
 }
 
 /** Start a session for a user. Returns the raw token: it exists only in this return value and the cookie. */
@@ -63,7 +63,7 @@ export async function register(db, input) {
 export async function login(db, { email, password }) {
   const user = await users.byEmail(db, String(email ?? '').trim());
   // Same sentence whether the email is unknown or the password is wrong: no account probing.
-  const ok = user ? await verifyPassword(String(password ?? ''), user.passwordHash) : false;
+  const ok = await verifyPassword(String(password ?? ''), user?.passwordHash);
   if (!ok) throw unauthorized('Email or password is incorrect.');
   return { user: publicUser(user), token: await startSession(db, user.id) };
 }
