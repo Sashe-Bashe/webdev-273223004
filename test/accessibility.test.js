@@ -14,3 +14,10 @@ test('R7 skip activation focuses main and cancels hash navigation', async () => 
   assert.ok(focused);
   assert.match(source('app.js'), /bindSkip\(/);
 });
+
+test('R8 card metadata can break long tokens and grid items can shrink', () => {
+  const css = source('style.css');
+  const rules = selector => css.split('}').filter(rule => rule.trim().startsWith(selector + ' {')).join(' ');
+  assert.match(rules('.card'), /min-width:\s*0\b/);
+  assert.match(rules('.card') + rules('body'), /overflow-wrap:\s*anywhere/);
+});
