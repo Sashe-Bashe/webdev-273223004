@@ -1,7 +1,7 @@
 # Defence notes
 
 > Study notes updated after the 16 December peer review. Rehearse the demo locally with seeded data.
-> The live Vercel database starts empty. On Vercel migrations run at build time.
+> Render runs migrations at startup. Prepare demo data before presenting.
 > The committee asks whether the system is yours. These notes only help if you can say them without reading.
 
 ## What it does
@@ -19,7 +19,7 @@ Campus Events lets TU Sofia students find upcoming events of the student clubs a
 - Stack: Node 22 + Express 4 + PostgreSQL, plain HTML/CSS/JS. Express because the course examples use it and it has very little magic to explain. Postgres because Exercise 4 hosts on Neon; locally and in tests I run PGlite, which is real Postgres in WebAssembly, so one SQL dialect everywhere. I rejected SQLite (a second dialect, and Render's free disk is not persistent) and React (a build step and a framework I would have to defend line by line). I would switch to a framework if the UI grew past about ten screens.
 - Where the rules live: only in `src/services/`. Routes read the request and pick a status code; `src/data/` only runs parameterised SQL; `src/db.js` is the only file that knows pg vs PGlite. One place where the layering is not clean: `cookieOptions()` sits in `services/auth.js`, because the cookie lifetime must equal the session lifetime.
 - Authentication and authorization: scrypt with a per-user salt; a random session token in an HttpOnly, SameSite=Lax cookie, only its SHA-256 stored. Google with the authorization-code flow, `state` against login CSRF and PKCE against stolen codes; accounts link by Google's `sub`, and by email only when Google says `email_verified`. Authorization is `requireOrganiser()` in the service, so 401 means "who are you?" and 403 means "you may not". I rejected JWTs: a server-side session can be revoked by deleting one row.
-- The model, and why that one: Gemini 2.5 Flash, text only: free tier, JSON output mode, fast. I rejected reading posters (vision) because free-text output is easier to validate and test. It gets only the description, has an 8 s timeout, and its answer must fit the tag list or it is thrown away. Cost is about $0.0002 per suggestion at list price.
+- The model, and why that one: Gemini 3.5 Flash-Lite, text only: free tier, JSON output mode, fast. I rejected reading posters (vision) because free-text output is easier to validate and test. It gets only the description, has an 8 s timeout, and its answer must fit the tag list or it is thrown away. Cost is about $0.0002 per suggestion at list price.
 - What the MCP server exposes, and what it deliberately does not: upcoming events, my registrations, register, cancel, and suggestions for organisers. It does not create or delete events or show attendees, because those change other people's data or expose their emails and should stay where a person confirms them.
 - The database shape: users, identities, sessions, clubs, club_members (many-to-many users–clubs with a role), events, registrations (many-to-many users–events, primary key `(event_id, user_id)` so the database itself refuses a double booking), and model_calls. Two numbered migrations, run at boot.
 
@@ -31,7 +31,7 @@ Campus Events lets TU Sofia students find upcoming events of the student clubs a
 
 ## What is wrong with it
 
-The live preview uses Neon and Vercel. Google and Gemini require separate credentials and live testing. The in-memory rate limiter is per instance. My Events still loads each event separately. See READINESS.md for the remaining limitations.
+The course deployment runs on Render. Vercel hosts a separate preview. Google and Gemini require separate credentials and live testing. The in-memory rate limiter is per instance. My Events still loads each event separately. See READINESS.md for the remaining limitations.
 
 ## Peer review example
 

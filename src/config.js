@@ -16,7 +16,7 @@ export const config = {
   },
   model: {
     apiKey: env.GEMINI_API_KEY || '',
-    name: env.MODEL_NAME || 'gemini-2.5-flash',
+    name: env.MODEL_NAME || 'gemini-3.5-flash-lite',
     timeoutMs: Number(env.MODEL_TIMEOUT_MS ?? 8000),
   },
   mcpToken: env.MCP_TOKEN || '',

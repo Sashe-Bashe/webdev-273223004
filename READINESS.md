@@ -4,7 +4,8 @@ Updated 16 December 2026 after the peer review. Earlier measurements below descr
 
 ## Live URL
 
-- [Campus Events](https://campus-events-273223004.vercel.app) runs on Vercel with a dedicated Neon Postgres database in Frankfurt.
+- [Campus Events on Render](https://campus-events-63xx.onrender.com) runs the Docker image from codex/peer-review-fixes. On 16 December the service returned HTTP 200 on /health and passed 34/34 Exercise 4 checks. Verify Google login and a live suggestion separately.
+- [Separate preview](https://campus-events-273223004.vercel.app) runs on Vercel with a dedicated Neon Postgres database in Frankfurt.
 - The deployment build runs numbered migrations before serving traffic. The preview has no demo accounts or seeded events. Use the local seed command in README.md for a populated demonstration.
 - Verified the public home page, /health and /api/events on 16 December. Chrome rendered the empty state. The Exercise 4 checker passed all 34 checks. Google OAuth and Gemini remain unconfigured.
 
@@ -12,12 +13,12 @@ Updated 16 December 2026 after the peer review. Earlier measurements below descr
 
 | Variable | Secret? | Where it lives | What breaks without it |
 |---|---|---|---|
-| `DATABASE_URL` | yes | Vercel settings | nothing starts (locally: falls back to embedded PGlite in `.data/`) |
-| `PUBLIC_BASE_URL` | no | Vercel settings | Google redirect URI is wrong, sign-in with Google fails |
-| `NODE_ENV=production` | no | Vercel runtime | session cookie is sent without `Secure` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret: yes | Vercel settings, Codespaces secrets | the Google button is hidden; password sign-in still works |
-| `GEMINI_API_KEY` | yes | Vercel settings, Codespaces secrets | suggestions use the fallback; everything else works |
-| `MODEL_NAME`, `MODEL_TIMEOUT_MS` | no | `render.yaml` / defaults | defaults: `gemini-2.5-flash`, 8000 ms |
+| `DATABASE_URL` | yes | Render environment | nothing starts (locally: falls back to embedded PGlite in `.data/`) |
+| `PUBLIC_BASE_URL` | no | Render environment | Google redirect URI is wrong, sign-in with Google fails |
+| `NODE_ENV=production` | no | Render environment | session cookie is sent without `Secure` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret: yes | Render environment, Codespaces secrets | the Google button is hidden; password sign-in still works |
+| `GEMINI_API_KEY` | yes | Render environment, Codespaces secrets | suggestions use the fallback; everything else works |
+| `MODEL_NAME`, `MODEL_TIMEOUT_MS` | no | `render.yaml` / defaults | defaults: `gemini-3.5-flash-lite`, 8000 ms |
 | `MCP_TOKEN` | yes | the agent's environment only | project MCP tools answer "Not signed in" |
 | `DEMO_PASSWORD` | yes | your shell, only when seeding | `npm run seed` refuses to run |
 
@@ -66,7 +67,7 @@ Four round trips before the list. The module imports could be preloaded with `<l
 3. **The real Gemini call has never run** (no key in this workspace); only the fake client and a fake `fetch`. Run one suggestion with a real key before the defence.
 4. **The rate limiter is in memory**: it resets on every deploy or restart and would not work with two instances.
 5. **Independent review evidence.** See REVIEW.md for all ten responses. An additional independent review pass has not been recorded.
-6. **Docker** builds in CI. The Vercel preview uses the Express function entry point, so container runtime behavior still needs separate verification.
+6. **Docker** builds in CI. Render starts the container and serves /health. The Vercel preview uses the Express function entry point.
 7. **My events does one query per event** (`registrations.mine`), fine for tens of events, slow for thousands.
 8. **The waterfall has four round trips** (see above).
 9. **No account deletion or data export.**
@@ -74,7 +75,7 @@ Four round trips before the list. The module imports could be preloaded with `<l
 ## The model feature in production
 
 - What leaves the app: only the event description the organiser typed (max 2000 characters), sent to Google's Gemini API. No names, emails, registrations or ids are sent. The prompt is never logged; `model_calls` stores only source, failure reason, length and time.
-- Price of one call (list price, Google AI Studio pricing page, checked 2026-12-12): Gemini 2.5 Flash costs $0.30 per 1M input tokens and $2.50 per 1M output tokens. One suggestion is about 300 input tokens (prompt plus a typical description) and about 40 output tokens: 300 × $0.30/1M + 40 × $2.50/1M ≈ $0.00009 + $0.00010 ≈ **$0.0002 per call**, so 1000 suggestions cost about 19 cents. Thinking is turned off (`thinkingBudget: 0`), so no hidden thinking tokens are billed.
+- Price of one call (list price, Google AI Studio pricing page, checked 2026-12-16): Gemini 3.5 Flash-Lite costs $0.30 per 1M input tokens and $2.50 per 1M output tokens. One suggestion is about 300 input tokens (prompt plus a typical description) and about 40 output tokens: 300 × $0.30/1M + 40 × $2.50/1M ≈ $0.00009 + $0.00010 ≈ **$0.0002 per call**, so 1000 suggestions cost about 19 cents. This paid-tier estimate excludes additional thinking tokens. The free tier has usage limits.
 - When the provider is down: timeout after 8 s, fallback, the UI says so (see "What happens when things fail").
 - How I checked: the price from the pricing page; token counts estimated by length (about 4 characters per token). **TODO:** replace them with real `usageMetadata` numbers from one live call.
 

@@ -13,7 +13,9 @@ npm run coverage                        # services 100% lines, all of src 80%
 npm run mcp:check                       # MCP server, 12/12
 ```
 
-[Live course preview](https://campus-events-273223004.vercel.app) uses Express on Vercel and a dedicated Neon database. The build applies migrations using scripts/vercel-build.js. The serverless entry point is api/index.js. The Dockerfile and Render blueprint remain available for self-hosting.
+[Course deployment](https://campus-events-63xx.onrender.com) runs the Docker image on Render. It applies database migrations at startup.
+
+[Separate preview](https://campus-events-273223004.vercel.app) uses Express on Vercel and a dedicated Neon database. The build applies migrations using scripts/vercel-build.js. The serverless entry point is api/index.js. The Dockerfile and Render blueprint remain available for self-hosting.
 
 ---
 

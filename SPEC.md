@@ -20,12 +20,12 @@ Club events.
 ## Constraints
 - Stack: Node.js 22.9 or later, Express 4, PostgreSQL. Production uses a hosted Postgres (Neon); local development and the test suite use PGlite, which is real Postgres compiled to WebAssembly, so the same SQL and migrations run everywhere.
 - Plain HTML, CSS and JavaScript in the browser, served by the same Express app. No front-end framework and no build step.
-- The public course preview uses Vercel and Neon. Docker remains a supported build target. The interface must handle delayed responses during a cold start.
-- The repository is public: every key and secret lives in Codespaces secrets or Vercel environment variables.
+- The course app runs in Docker on Render. Vercel hosts a separate preview. The interface must handle delayed responses during a cold start.
+- The repository is public: every key and secret lives in Codespaces secrets or hosting environment variables.
 - Free model quota is shared and small, so the app must work fully without a model key.
 
 ## The model feature
-- Model: Google Gemini 2.5 Flash (`gemini-2.5-flash`, set by `MODEL_NAME`), hosted, text only. Chosen because it has a free tier, returns JSON on request, and is fast enough for a form helper; a local model would not fit Render's free 512 MB.
+- Model: Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`, set by `MODEL_NAME`), hosted, text only. Chosen because it has a free tier, returns JSON on request, and is fast enough for a form helper; a local model would not fit Render's free 512 MB.
 - Input: the free-text description an organiser types for a new event (at most 2000 characters). Only that text is sent; no names, emails, club members or registrations leave the app.
 - Output: a suggested title (3–80 characters) and 1–4 tags chosen from the fixed list `academic, career, culture, music, sports, tech, social, volunteering, workshop, outdoors`. The UI shows it as a labelled suggestion inside the form; nothing is saved until the organiser presses "Create event".
 - When it fails: every call has an 8 s timeout. If there is no key, the provider is down, it is rate-limited (429), it times out, or its answer is not valid (bad JSON, tag not on the list, empty or too-long title), the app uses a deterministic fallback (first sentence as the title, keyword matching for tags) and the UI says "The AI suggestion is unavailable, so this is a basic suggestion". The form keeps working either way.
